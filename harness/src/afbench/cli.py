@@ -2,7 +2,7 @@
 
 import argparse
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -80,7 +80,7 @@ def main(argv=None):
     }
     result = {
         "afbench_version": __version__,
-        "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "config": config,
         "levels": [],
     }

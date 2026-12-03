@@ -1,5 +1,4 @@
 import pytest
-
 from afbench.stats import percentile, summarize
 
 

@@ -4,6 +4,7 @@ Errors are recorded as short codes only. Exception messages and response bodies 
 because they can echo request headers and therefore the API key.
 """
 
+import itertools
 import json
 import time
 
@@ -67,5 +68,5 @@ def run_request(client, url, headers, payload):
         "output_tokens": usage_tokens if from_usage else len(arrivals),
         "token_count_method": "usage" if from_usage else "chunks",
         # gaps between content chunks; one chunk can carry more than one token
-        "inter_token_s": [b - a for a, b in zip(arrivals, arrivals[1:])],
+        "inter_token_s": [b - a for a, b in itertools.pairwise(arrivals)],
     }

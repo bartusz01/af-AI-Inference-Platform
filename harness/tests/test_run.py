@@ -1,7 +1,6 @@
 import json
 
 import pytest
-
 from afbench.cli import main
 
 SENTINEL = "sentinel-value-for-tests"
