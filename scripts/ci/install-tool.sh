@@ -14,12 +14,12 @@ die() {
 
 # Sets: version, sha, url, member (path of the binary inside the archive)
 lookup() {
-  local tool="$1" line
-  line="$(awk -v t="$tool" '$1 == t { print $2, $3 }' "$versions")"
-  [[ -n "$line" ]] || die "tool '$tool' is not listed in ci/tool-versions.env"
-  [[ "$line" != *$'\n'* ]] || die "tool '$tool' is listed more than once"
+  local want="$1" line
+  line="$(awk -v t="$want" '$1 == t { print $2, $3 }' "$versions")"
+  [[ -n "$line" ]] || die "tool '$want' is not listed in ci/tool-versions.env"
+  [[ "$line" != *$'\n'* ]] || die "tool '$want' is listed more than once"
   read -r version sha <<<"$line"
-  case "$tool" in
+  case "$want" in
     terraform)
       url="https://releases.hashicorp.com/terraform/${version}/terraform_${version}_linux_amd64.zip"
       member="terraform"
@@ -40,7 +40,7 @@ lookup() {
       url="https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.x86_64.tar.xz"
       member="shellcheck-v${version}/shellcheck"
       ;;
-    *) die "no download rule for tool '$tool'" ;;
+    *) die "no download rule for tool '$want'" ;;
   esac
 }
 
@@ -63,6 +63,13 @@ for tool in "$@"; do
   [[ "$sha" != "REPLACE_ME" ]] ||
     die "$tool $version: sha256 is REPLACE_ME. Fill it in ci/tool-versions.env: curl -fsSL $url | shasum -a 256"
   [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || die "$tool: sha256 must be 64 lowercase hex characters"
+
+  # shellcheck source=scripts/lib/require-tools.sh
+  source "$root/scripts/lib/require-tools.sh"
+  case "$url" in
+    *.zip) require_tools curl sha256sum unzip ;;
+    *) require_tools curl sha256sum tar ;;
+  esac
 
   mkdir -p "$work/$tool/out"
   archive="$work/$tool/${url##*/}"

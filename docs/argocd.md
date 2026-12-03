@@ -64,7 +64,17 @@ No RBAC is added here. The chart defaults are broader than this project needs:
 - The server ClusterRole can get, delete and patch any resource.
 - The `default` AppProject allows any repo, destination and resource. Issue 10 can use a narrower project.
 
-They are kept because Argo CD manages the whole cluster. Narrowing them is a possible follow-up.
+**Accepted risk: the application controller's cluster-admin access is accepted for this project.** Why:
+
+- Argo CD installs everything in the cluster from this repo, including cluster-scoped objects (namespaces, CRDs,
+  ClusterRoles). A narrower role would have to change with each new component, and a controller that may create
+  RBAC objects needs very broad rights anyway.
+- The clusters are dedicated to this project (kind on the Mac, a short-lived AKS cluster) and hold no other
+  workloads or production data.
+- Argo CD is not exposed: `ClusterIP` only, reached by port-forward.
+
+The consequence: whoever controls the controller, or the Git content it deploys, controls the cluster. Revisit this
+before using the setup for a shared or long-lived cluster. Narrowing the roles is a possible follow-up.
 
 ## Other limits
 
@@ -72,7 +82,7 @@ They are kept because Argo CD manages the whole cluster. Narrowing them is a pos
 - Memory limits of the long-running pods add up to 1024 MiB (controller 512, repo server 256, server 192,
   Redis 64).
 - Images are pinned by tag, not digest.
-- CI renders each values file on its own, not merged with `values-common.yaml`, and skips CRD schemas.
+- CI renders `values-common.yaml` merged with each environment's file (kind, aks), and skips CRD schemas.
 
 ## Uninstall
 

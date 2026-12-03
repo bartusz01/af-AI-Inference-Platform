@@ -8,6 +8,10 @@ if [[ ! -d infra ]]; then
   exit 0
 fi
 
+# shellcheck source=scripts/lib/require-tools.sh
+source scripts/lib/require-tools.sh
+require_tools kubectl kubeconform python3
+
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 export KUBECONFIG=/dev/null

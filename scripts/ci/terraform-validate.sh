@@ -10,6 +10,9 @@ if [[ -z "$tf_files" ]]; then
   echo "nothing to check: no directory outside modules/ contains .tf files"
   exit 0
 fi
+# shellcheck source=scripts/lib/require-tools.sh
+source scripts/lib/require-tools.sh
+require_tools terraform
 layers="$(while IFS= read -r file; do dirname "$file"; done <<<"$tf_files" | sort -u)"
 
 data="$(mktemp -d)"

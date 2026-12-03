@@ -1,7 +1,7 @@
 # Helm charts that CI renders and checks with kubeconform (job: helm-kubeconform).
 # One target per line, five fields separated by spaces:
-#   <repo-name> <repo-url> <chart> <version> <values-file>
-# <values-file> is a path relative to the repository root. See docs/ci.md.
-argo https://argoproj.github.io/argo-helm argo-cd 9.4.0 infra/gitops/bootstrap/argocd/values-common.yaml
-argo https://argoproj.github.io/argo-helm argo-cd 9.4.0 infra/gitops/bootstrap/argocd/values-kind.yaml
-argo https://argoproj.github.io/argo-helm argo-cd 9.4.0 infra/gitops/bootstrap/argocd/values-aks.yaml
+#   <repo-name> <repo-url> <chart> <version> <values-files>
+# <values-files> is one path, or several joined by commas (no spaces), relative to the
+# repository root. They are merged in order. One line per environment. See docs/ci.md.
+argo https://argoproj.github.io/argo-helm argo-cd 9.4.0 infra/gitops/bootstrap/argocd/values-common.yaml,infra/gitops/bootstrap/argocd/values-kind.yaml
+argo https://argoproj.github.io/argo-helm argo-cd 9.4.0 infra/gitops/bootstrap/argocd/values-common.yaml,infra/gitops/bootstrap/argocd/values-aks.yaml

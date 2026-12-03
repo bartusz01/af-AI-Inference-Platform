@@ -32,7 +32,12 @@ def helm_values_files():
     if not TARGETS.is_file():
         return set()
     rows = (line.split() for line in TARGETS.read_text(encoding="utf-8").splitlines())
-    return {Path(r[4]).resolve() for r in rows if len(r) == 5 and not r[0].startswith("#")}
+    return {
+        Path(name).resolve()
+        for r in rows
+        if len(r) == 5 and not r[0].startswith("#")
+        for name in r[4].split(",")
+    }
 
 
 def main():

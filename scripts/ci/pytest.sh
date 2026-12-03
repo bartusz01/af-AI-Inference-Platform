@@ -17,6 +17,9 @@ if [[ "${#dirs[@]}" -eq 0 ]]; then
   exit 0
 fi
 
+# shellcheck source=scripts/lib/require-tools.sh
+source scripts/lib/require-tools.sh
+require_tools python
 # A missing requirements file fails the job.
 python -m pip install -r harness/requirements-dev.txt
 for dir in "${dirs[@]}"; do

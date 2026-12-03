@@ -15,4 +15,7 @@ if [[ "${#dirs[@]}" -eq 0 ]]; then
   echo "nothing to check: no Python files in harness/ or cost/"
   exit 0
 fi
+# shellcheck source=scripts/lib/require-tools.sh
+source scripts/lib/require-tools.sh
+require_tools ruff
 ruff check "${dirs[@]}"
