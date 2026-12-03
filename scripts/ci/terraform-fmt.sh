@@ -7,4 +7,7 @@ if [[ ! -d "$dir" ]]; then
   echo "nothing to check: $dir does not exist"
   exit 0
 fi
+# shellcheck source=scripts/lib/require-tools.sh
+source scripts/lib/require-tools.sh
+require_tools terraform
 terraform fmt -check -diff -recursive "$dir"

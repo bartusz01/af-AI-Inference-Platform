@@ -38,7 +38,25 @@ mentions; `infra/kind/kind-config.yaml`; Helm values files (listed in `ci/helm-t
 
 ## Run locally
 
-From the repo root, with the tools installed on your machine (versions may differ from CI):
+## Run the checks locally
+
+Install the tools yourself. `ci/tool-versions.env` is the source of truth for the versions of terraform, helm,
+kubeconform, ruff and shellcheck: use the same ones to get the same results as CI.
+
+| Job script (`scripts/ci/`) | Tools needed |
+|---|---|
+| `terraform-fmt.sh`, `terraform-validate.sh` | terraform |
+| `helm-kubeconform.sh` | helm, kubeconform (needs network access to the chart repo and schemas) |
+| `kubeconform-manifests.sh` | kubectl, kubeconform, python3 |
+| `ruff.sh` | ruff |
+| `pytest.sh` | python (3.13, in a virtualenv) |
+| `shellcheck.sh` | shellcheck |
+| `install-tool.sh` (CI only) | curl, sha256sum, tar or unzip |
+
+`yaml-lint` and `secret-scan` have no script: they need yamllint and detect-secrets (versions below). A script that
+has something to check and cannot find a tool fails and names it.
+
+Run from the repo root:
 
 ```bash
 yamllint --strict .
@@ -66,10 +84,11 @@ If you commit a `.terraform.lock.hcl` created on the Mac, add the CI platform's 
 Add one line to `ci/helm-targets.txt`:
 
 ```text
-<repo-name> <repo-url> <chart> <version> <values-file>
+<repo-name> <repo-url> <chart> <version> <values-files>
 ```
 
-Pin the version. The values file path is relative to the repo root and must exist. Only HTTP(S) chart repositories
+Pin the version. `<values-files>` is one path or several joined by commas (no spaces), merged in order. Add one line
+per environment (base plus override). Paths are relative to the repo root and must exist. Only HTTP(S) chart repositories
 work (`helm repo add`), not `oci://`.
 
 ## Pinned versions

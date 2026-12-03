@@ -56,8 +56,19 @@ kube label namespace "$namespace" --overwrite \
 # Policies first, so no pod ever runs without them.
 kube apply -f "${dir}/networkpolicy.yaml"
 
+# Every helm call goes through here. HELM_* variables could redirect helm to another
+# cluster, identity or namespace, so they are unset (in a subshell) before each call.
+guarded_helm() {
+  (
+    unset HELM_KUBEAPISERVER HELM_KUBECONTEXT HELM_KUBETOKEN HELM_KUBEASGROUPS \
+      HELM_KUBEASUSER HELM_KUBECAFILE HELM_KUBEINSECURE_SKIP_TLS_VERIFY \
+      HELM_KUBETLS_SERVER_NAME HELM_NAMESPACE
+    helm --kubeconfig "$kubeconfig" --kube-context "$context" "$@"
+  )
+}
+
 # All arguments here are fixed, so none can override the checked kubeconfig or context.
-helm --kubeconfig "$kubeconfig" --kube-context "$context" \
+guarded_helm \
   upgrade --install argocd argo-cd \
   --repo "$chart_repo" \
   --version "$chart_version" \

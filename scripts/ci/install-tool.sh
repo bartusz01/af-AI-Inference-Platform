@@ -64,6 +64,13 @@ for tool in "$@"; do
     die "$tool $version: sha256 is REPLACE_ME. Fill it in ci/tool-versions.env: curl -fsSL $url | shasum -a 256"
   [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || die "$tool: sha256 must be 64 lowercase hex characters"
 
+  # shellcheck source=scripts/lib/require-tools.sh
+  source "$root/scripts/lib/require-tools.sh"
+  case "$url" in
+    *.zip) require_tools curl sha256sum unzip ;;
+    *) require_tools curl sha256sum tar ;;
+  esac
+
   mkdir -p "$work/$tool/out"
   archive="$work/$tool/${url##*/}"
   curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$archive" "$url"
