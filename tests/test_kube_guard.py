@@ -27,6 +27,7 @@ FORBIDDEN = [
     ["-As", "https://evil.example"],
     ["-AsURL"],
     ["-n", "--", "--server=https://evil.example"],
+    ["proxy", "-w", "--", "--server=https://evil.example"],
 ]
 
 

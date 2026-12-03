@@ -44,9 +44,12 @@ guarded_kubectl() {
   # after a bare "--" belong to a remote command (kubectl exec), not kubectl.
   local arg previous=""
   # -s may be grouped behind boolean short flags (-As URL, -AsURL).
+  # This is deliberately strict: attached values such as -fservice.yaml are also
+  # refused, so pass them as separate arguments (-f service.yaml).
   local grouped_server='^-[AhiqtwRfp]*s'
   # Flags known to take no value, so a following "--" is a real terminator.
-  local boolean_flags='^(-[AhiqtwR]+|--stdin|--tty)$'
+  # -w is not listed: in "kubectl proxy" it is --www and takes a value.
+  local boolean_flags='^(-[AhiqtR]+|--stdin|--tty)$'
   for arg in "$@"; do
     # kubectl reads "--" as a value if the flag before it expects one, and then
     # keeps parsing the flags that follow.
