@@ -2,4 +2,6 @@
 # One target per line, five fields separated by spaces:
 #   <repo-name> <repo-url> <chart> <version> <values-file>
 # <values-file> is a path relative to the repository root. See docs/ci.md.
-# No entries yet: issue 09 adds the first one.
+argo https://argoproj.github.io/argo-helm argo-cd 9.4.0 infra/gitops/bootstrap/argocd/values-common.yaml
+argo https://argoproj.github.io/argo-helm argo-cd 9.4.0 infra/gitops/bootstrap/argocd/values-kind.yaml
+argo https://argoproj.github.io/argo-helm argo-cd 9.4.0 infra/gitops/bootstrap/argocd/values-aks.yaml

@@ -1,0 +1,3 @@
+# kind-only overrides, applied after values-common.yaml.
+# None needed yet: the inference node is tainted, so Argo CD lands on the system worker.
+{}
