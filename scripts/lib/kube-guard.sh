@@ -42,16 +42,33 @@ guarded_kubectl() {
   shift 2
   # Reject flags that would override the checked kubeconfig/context. Arguments
   # after a bare "--" belong to a remote command (kubectl exec), not kubectl.
-  local arg
+  local arg previous=""
+  # -s may be grouped behind boolean short flags (-As URL, -AsURL).
+  local grouped_server='^-[AhiqtwRfp]*s'
+  # Flags known to take no value, so a following "--" is a real terminator.
+  local boolean_flags='^(-[AhiqtwR]+|--stdin|--tty)$'
   for arg in "$@"; do
+    # kubectl reads "--" as a value if the flag before it expects one, and then
+    # keeps parsing the flags that follow.
+    if [[ "$arg" == "--" ]]; then
+      if [[ "$previous" == -* && "$previous" != *=* && ! "$previous" =~ $boolean_flags ]]; then
+        echo "kube-guard: refusing '--' after flag '${previous}'" >&2
+        return 1
+      fi
+      break
+    fi
     case "$arg" in
-      --) break ;;
       --context | --context=* | --kubeconfig | --kubeconfig=* | \
-        --cluster | --cluster=* | --server | --server=* | -s*)
+        --cluster | --cluster=* | --server | --server=*)
         echo "kube-guard: refusing flag '${arg}' in kubectl arguments" >&2
         return 1
         ;;
     esac
+    if [[ "$arg" =~ $grouped_server ]]; then
+      echo "kube-guard: refusing flag '${arg}' in kubectl arguments" >&2
+      return 1
+    fi
+    previous="$arg"
   done
-  kubectl--kubeconfig "$kubeconfig" --context "$context" "$@"
+  kubectl --kubeconfig "$kubeconfig" --context "$context" "$@"
 }

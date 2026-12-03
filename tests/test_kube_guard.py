@@ -24,6 +24,9 @@ FORBIDDEN = [
     ["-s", "https://evil.example"],
     ["-s=https://evil.example"],
     ["-shttps://evil.example"],
+    ["-As", "https://evil.example"],
+    ["-AsURL"],
+    ["-n", "--", "--server=https://evil.example"],
 ]
 
 
@@ -80,3 +83,18 @@ def test_flags_after_double_dash_are_not_kubectl_flags(env):
     result = run_guard(e, [KUBECONFIG, CONTEXT, "exec", "pod", "--", "curl", "-s", "x"])
     assert result.returncode == 0, result.stderr
     assert "curl" in log.read_text().split()
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["-nkube-system", "get", "pods"],
+        ["exec", "pod", "-it", "--", "sh"],
+    ],
+    ids=["attached namespace value", "boolean flags before --"],
+)
+def test_allowed_short_flags_reach_kubectl(env, args):
+    e, log = env
+    result = run_guard(e, [KUBECONFIG, CONTEXT, *args])
+    assert result.returncode == 0, result.stderr
+    assert log.read_text().split()[4:] == args
