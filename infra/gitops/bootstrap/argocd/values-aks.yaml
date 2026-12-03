@@ -1,0 +1,6 @@
+# AKS-only overrides, applied after values-common.yaml.
+global:
+  # Keep Argo CD on the system pool.
+  nodeSelector:
+    kubernetes.io/os: linux
+    kubernetes.azure.com/mode: system

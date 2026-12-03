@@ -30,8 +30,9 @@ while read -r repo url chart version values extra <&3 || [[ -n "${repo:-}" ]]; d
   fi
   echo "== $repo/$chart $version ($values)"
   helm repo add --force-update "$repo" "$url"
+  # CRD definitions have no schema in kubeconform's default set (argo-cd ships them).
   helm template "$chart" "$repo/$chart" --version "$version" -f "$values" |
-    kubeconform -strict -summary
+    kubeconform -strict -summary -skip CustomResourceDefinition
   checked=$((checked + 1))
 done 3<"$targets"
 

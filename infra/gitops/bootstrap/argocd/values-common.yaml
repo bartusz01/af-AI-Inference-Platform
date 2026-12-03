@@ -1,0 +1,91 @@
+# Slim Argo CD for kind and AKS. Chart argo-cd 9.4.0 from https://argoproj.github.io/argo-helm.
+# Chart version and image tags are UNVERIFIED. See docs/argocd.md.
+
+global:
+  image:
+    tag: v3.3.0
+  # NetworkPolicies are managed in networkpolicy.yaml, not by the chart.
+  networkPolicy:
+    create: false
+
+configs:
+  cm:
+    # No web terminal into pods, no UI extensions, no anonymous access.
+    exec.enabled: "false"
+    server.extensions.enabled: "false"
+    statusbadge.enabled: "false"
+    users.anonymous.enabled: "false"
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+commitServer:
+  enabled: false
+
+# Not needed for app-of-apps (issue 10): zero replicas saves memory.
+applicationSet:
+  replicas: 0
+  resources:
+    requests: {cpu: 25m, memory: 64Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+  containerSecurityContext: &restricted
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+    seccompProfile:
+      type: RuntimeDefault
+
+controller:
+  replicas: 1
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  containerSecurityContext: *restricted
+
+repoServer:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+  containerSecurityContext: *restricted
+
+server:
+  replicas: 1
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false
+  extensions:
+    enabled: false
+  resources:
+    requests: {cpu: 25m, memory: 64Mi}
+    limits: {cpu: 300m, memory: 192Mi}
+  containerSecurityContext: *restricted
+
+redis:
+  image:
+    tag: 8.2.3-alpine
+  resources:
+    requests: {cpu: 25m, memory: 32Mi}
+    limits: {cpu: 200m, memory: 64Mi}
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext: *restricted
+  readinessProbe:
+    enabled: true
+  livenessProbe:
+    enabled: true
+
+redisSecretInit:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {cpu: 100m, memory: 64Mi}
+  containerSecurityContext: *restricted

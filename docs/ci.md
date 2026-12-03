@@ -25,8 +25,9 @@ wrong or missing checksum fails the job even then.
 `kubeconform-manifests` uses `-ignore-missing-schemas`: **CRD resources (Argo CD, KEDA, SecretProviderClass) are
 skipped because their schemas are missing.** A mistyped `kind` is skipped the same way, so read the "Skipped" count.
 
-`helm-kubeconform` uses `-strict` without that flag. A chart that renders a kind with no schema (this can include
-`CustomResourceDefinition`) fails the job; the issue that adds such a chart has to deal with it.
+`helm-kubeconform` uses `-strict` without that flag, and skips only `CustomResourceDefinition` (`-skip`), so
+chart CRDs are not checked. A chart that renders any other kind with no schema fails the job; the issue that adds
+such a chart has to deal with it.
 
 ### What counts as a plain manifest
 
