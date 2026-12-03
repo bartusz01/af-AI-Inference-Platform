@@ -40,5 +40,18 @@ guarded_kubectl() {
   kube_guard_kubeconfig "$kubeconfig" || return 1
   kube_guard_context "$context" || return 1
   shift 2
-  kubectl --kubeconfig "$kubeconfig" --context "$context" "$@"
+  # Reject flags that would override the checked kubeconfig/context. Arguments
+  # after a bare "--" belong to a remote command (kubectl exec), not kubectl.
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      --) break ;;
+      --context | --context=* | --kubeconfig | --kubeconfig=* | \
+        --cluster | --cluster=* | --server | --server=* | -s*)
+        echo "kube-guard: refusing flag '${arg}' in kubectl arguments" >&2
+        return 1
+        ;;
+    esac
+  done
+  kubectl--kubeconfig "$kubeconfig" --context "$context" "$@"
 }
