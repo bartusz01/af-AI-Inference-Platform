@@ -1,0 +1,10 @@
+[
+  {"id": "short-1", "text": "Explain in two sentences what a Kubernetes node pool is."},
+  {"id": "short-2", "text": "List three reasons why a web request can be slow."},
+  {"id": "short-3", "text": "Write a four-line poem about a lighthouse in fog."},
+  {"id": "short-4", "text": "What is the difference between latency and throughput?"},
+  {"id": "short-5", "text": "Give a simple recipe for tomato soup."},
+  {"id": "short-6", "text": "Describe how a bicycle stays upright while moving."},
+  {"id": "short-7", "text": "Suggest three names for a small bakery and explain each."},
+  {"id": "short-8", "text": "How would you teach a child to read an analogue clock?"}
+]
