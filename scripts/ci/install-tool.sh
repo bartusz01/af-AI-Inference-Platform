@@ -14,12 +14,12 @@ die() {
 
 # Sets: version, sha, url, member (path of the binary inside the archive)
 lookup() {
-  local tool="$1" line
-  line="$(awk -v t="$tool" '$1 == t { print $2, $3 }' "$versions")"
-  [[ -n "$line" ]] || die "tool '$tool' is not listed in ci/tool-versions.env"
-  [[ "$line" != *$'\n'* ]] || die "tool '$tool' is listed more than once"
+  local want="$1" line
+  line="$(awk -v t="$want" '$1 == t { print $2, $3 }' "$versions")"
+  [[ -n "$line" ]] || die "tool '$want' is not listed in ci/tool-versions.env"
+  [[ "$line" != *$'\n'* ]] || die "tool '$want' is listed more than once"
   read -r version sha <<<"$line"
-  case "$tool" in
+  case "$want" in
     terraform)
       url="https://releases.hashicorp.com/terraform/${version}/terraform_${version}_linux_amd64.zip"
       member="terraform"
@@ -40,7 +40,7 @@ lookup() {
       url="https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.x86_64.tar.xz"
       member="shellcheck-v${version}/shellcheck"
       ;;
-    *) die "no download rule for tool '$tool'" ;;
+    *) die "no download rule for tool '$want'" ;;
   esac
 }
 
