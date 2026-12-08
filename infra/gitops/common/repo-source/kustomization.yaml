@@ -13,4 +13,4 @@ patches:
         value: https://github.com/bartusz01/af-AI-Inference-Platform.git
       - op: add
         path: /spec/source/targetRevision
-        value: agent/infra/10-10-gitops-app-of-apps-namespaces-and-def #main
+        value: main
