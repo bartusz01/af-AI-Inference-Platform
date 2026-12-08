@@ -1,0 +1,22 @@
+# Sync waves: 0 namespaces, 1 KEDA, 2 Prometheus, 3 workloads (set on each Application).
+# repoURL and targetRevision are added by ../../common/repo-source.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-namespaces
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    path: infra/gitops/apps/namespaces
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

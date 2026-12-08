@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: AI inference platform (this repo only, four namespaces only)
+  sourceRepos:
+    - https://github.com/bartusz01/af-AI-Inference-Platform.git
+  destinations:
+    - {server: https://kubernetes.default.svc, namespace: argocd}
+    - {server: https://kubernetes.default.svc, namespace: keda}
+    - {server: https://kubernetes.default.svc, namespace: monitoring}
+    - {server: https://kubernetes.default.svc, namespace: inference}
+  # Cluster-scoped kinds children may create. Only Namespace for now; later issues (KEDA CRDs, RBAC)
+  # must add their kinds here, in the same PR, and list them in the PR description.
+  clusterResourceWhitelist:
+    - {group: "", kind: Namespace}

@@ -1,0 +1,16 @@
+# The ONE place that sets the Git source of every Argo CD Application (root and children).
+# To change the repo or branch, edit the two values below. Applications must not set them themselves.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      group: argoproj.io
+      version: v1alpha1
+      kind: Application
+    patch: |-
+      - op: add
+        path: /spec/source/repoURL
+        value: https://github.com/bartusz01/af-AI-Inference-Platform.git
+      - op: add
+        path: /spec/source/targetRevision
+        value: main

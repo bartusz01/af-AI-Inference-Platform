@@ -1,0 +1,7 @@
+# Cluster: kind. Child Applications come from ../base; put cluster-only differences in patches here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+components:
+  - ../../common/repo-source
