@@ -90,3 +90,16 @@ jobs:
           persist-credentials: false
       - run: bash scripts/ci/install-tool.sh shellcheck
       - run: bash scripts/ci/shellcheck.sh
+  validate-argocd-app-projects:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Validate child Application projects
+        run: python scripts/ci/check-argocd-app-projects.py
