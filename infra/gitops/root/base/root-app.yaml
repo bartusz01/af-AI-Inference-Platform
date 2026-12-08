@@ -4,6 +4,8 @@ kind: Application
 metadata:
   name: root
   namespace: argocd
+  # Enable cascading deletion of child Applications and their managed resources.
+  # This is Argo CD's predefined finalizer; do not rename it.
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
