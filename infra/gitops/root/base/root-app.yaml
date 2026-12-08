@@ -7,10 +7,10 @@ metadata:
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
+  # No syncPolicy.automated: the first sync is manual (see docs/gitops.md).
   project: platform
   source:
     path: infra/gitops/clusters/kind
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
-  # No syncPolicy.automated: the first sync is manual (see docs/gitops.md).
