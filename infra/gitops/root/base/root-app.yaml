@@ -1,0 +1,16 @@
+# repoURL and targetRevision are added by ../../common/repo-source. The path is set per cluster by the overlay.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    path: infra/gitops/clusters/kind
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  # No syncPolicy.automated: the first sync is manual (see docs/gitops.md).
