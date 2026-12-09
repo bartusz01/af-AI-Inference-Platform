@@ -16,6 +16,31 @@ prefix="stafinftf"
 tags="project=afinf"
 backend_file="infra/terraform/backend.hcl"
 
+PROVIDERS=(
+  Microsoft.Storage
+  Microsoft.Compute
+  # Microsoft.Network
+  # Microsoft.ContainerService
+  # Microsoft.KeyVault
+)
+
+for provider in "${PROVIDERS[@]}"; do
+  state=$(az provider show \
+    --namespace "$provider" \
+    --query registrationState \
+    --output tsv)
+
+  if [[ "$state" != "Registered" ]]; then
+      echo "ERROR: Resource provider $provider is not registered."
+      echo "Current registration state: $state"
+      echo "Please run:"
+      echo "az provider register --namespace "$provider" --wait"
+      exit 1
+  fi
+  echo "$provider is registered."
+
+done
+
 echo "== Resource group ${rg} =="
 az group create --name "$rg" --location "$location" --tags "$tags" --output none
 
