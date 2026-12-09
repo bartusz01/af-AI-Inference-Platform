@@ -34,7 +34,7 @@ for provider in "${PROVIDERS[@]}"; do
       echo "ERROR: Resource provider $provider is not registered."
       echo "Current registration state: $state"
       echo "Please run:"
-      echo "az provider register --namespace "$provider" --wait"
+      echo "az provider register --namespace '$provider' --wait"
       exit 1
   fi
   echo "$provider is registered."
