@@ -1,0 +1,8 @@
+# Copy to backend.hcl (git-ignored) or let scripts/bootstrap-state.sh write it.
+# Each layer overrides the key on the command line:
+#   terraform init -backend-config=../backend.hcl -backend-config="key=platform.tfstate"
+resource_group_name  = "rg-afinf-tfstate"
+storage_account_name = "<storage-account-name>"
+container_name       = "tfstate"
+key                  = "<layer>.tfstate"
+use_azuread_auth     = true
