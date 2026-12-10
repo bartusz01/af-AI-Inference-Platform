@@ -89,6 +89,36 @@ variable "fallback_vcpus" {
   default     = 4
 }
 
+variable "enable_gpu_pool" {
+  description = "Create the GPU node pool (gpu_pool.tf). Keep false on the free trial: GPU quota is 0, so it can only be planned, never applied."
+  type        = bool
+  default     = false
+}
+
+variable "gpu_vm_size" {
+  description = "VM size of the GPU pool."
+  type        = string
+  default     = "Standard_NC4as_T4_v3"
+}
+
+variable "gpu_vcpus" {
+  description = "vCPUs per node of gpu_vm_size. Used only by the vCPU precondition; keep in sync with the VM size."
+  type        = number
+  default     = 4
+}
+
+variable "gpu_max_count" {
+  description = "Maximum GPU nodes (autoscaler upper bound). The minimum is 0."
+  type        = number
+  default     = 1
+}
+
+variable "allow_exceed_quota_check" {
+  description = "Skip the vCPU quota preconditions. Use only for `terraform plan` to inspect the GPU pool; never with apply."
+  type        = bool
+  default     = false
+}
+
 variable "max_total_vcpus" {
   description = "Regional vCPU quota of the free trial. Do not raise."
   type        = number
