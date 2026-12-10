@@ -9,7 +9,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
 
   # No automatic upgrades of any kind: they need surge capacity (see main.tf).
   # automatic_upgrade_channel = "none"
-  node_os_upgrade_channel   = "None"
+  node_os_upgrade_channel = "None"
 
   oidc_issuer_enabled       = true
   workload_identity_enabled = true
