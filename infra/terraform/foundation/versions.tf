@@ -8,7 +8,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 4.10"
+      version = "~> 4.30"
     }
     random = {
       source  = "hashicorp/random"
@@ -19,6 +19,10 @@ terraform {
 
 provider "azurerm" {
   subscription_id = var.subscription_id
+
+  # Shared key access is disabled on the storage account, so use Azure AD for
+  # storage data-plane calls.
+  storage_use_azuread = true
 
   features {}
 }
