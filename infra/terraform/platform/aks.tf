@@ -59,8 +59,8 @@ resource "azurerm_kubernetes_cluster" "aks" {
 
   lifecycle {
     precondition {
-      condition     = local.total_vcpus <= var.max_total_vcpus
-      error_message = "Total node vCPUs (node count x vCPUs per node, all pools) exceed the 4-vCPU free-trial quota."
+      condition     = local.total_vcpus + local.gpu_vcpus <= var.max_total_vcpus || var.allow_exceed_quota_check
+      error_message = "Total node vCPUs (all pools, including the GPU pool at its max size when enable_gpu_pool = true) exceed the 4-vCPU free-trial quota. The GPU pool cannot be applied on this subscription. Use var.allow_exceed_quota_check = true for `terraform plan` only, never for apply."
     }
   }
 }
