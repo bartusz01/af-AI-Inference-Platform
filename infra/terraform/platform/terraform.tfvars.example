@@ -2,7 +2,8 @@
 subscription_id                 = "<your-subscription-id>"
 api_server_authorized_ip_ranges = ["<your-public-ip>/32"]
 acr_id                          = "<foundation acr_id output>"
-kubernetes_version              = "<from az aks get-versions>"
+weights_storage_account_id      = "<foundation weights_storage_account_id output>"
+kubernetes_version            = "<from az aks get-versions>"
 location                        = "westeurope"
 node_zones                      = ["1"] # D2s_v5 is only available in zone 1; [] = no zones
 single_pool_fallback            = false # true = one 4-vCPU pool (fallback A3)

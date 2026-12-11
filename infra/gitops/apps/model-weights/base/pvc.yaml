@@ -1,0 +1,13 @@
+# Serving copy of the weights. storageClassName is set by each overlay.
+# The file is about 1 GB; 5 Gi leaves room for a second model file later.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-store
+  namespace: inference
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

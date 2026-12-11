@@ -1,0 +1,16 @@
+# Which file to fetch and what it must hash to. Not a secret.
+# MODEL_SHA256 must be the lowercase sha256 of the GGUF file. The owner fills it in
+# after downloading and checking the file once (docs/model-weights.md). While it is
+# REPLACE_ME the Job refuses to run (fails closed).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: model-weights-config
+  namespace: inference
+data:
+  MODEL_FILE: qwen2.5-1.5b-instruct-q4_k_m.gguf
+  MODEL_SHA256: REPLACE_ME
+  # huggingface (kind) or blob (aks). The aks overlay overrides it.
+  SOURCE_TYPE: huggingface
+  # Apache-2.0, ungated. Used when SOURCE_TYPE is huggingface.
+  HF_URL: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf

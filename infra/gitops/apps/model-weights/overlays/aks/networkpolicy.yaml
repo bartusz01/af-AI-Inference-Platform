@@ -1,0 +1,31 @@
+# Egress for the download Job only, to the storage endpoint and the Entra token endpoint.
+# AKS runs Cilium, so FQDN rules are possible (a plain NetworkPolicy cannot match a hostname).
+# The DNS rule lets Cilium see the lookups it needs to resolve the names; it narrows
+# nothing else because allow-dns already permits DNS for the namespace.
+# Replace the storage account host with the same value as BLOB_URL in kustomization.yaml.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: model-weights-download-egress
+  namespace: inference
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: model-weights-download
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: ANY}
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: REPLACE_ME_STORAGE_ACCOUNT.blob.core.windows.net
+        - matchName: login.microsoftonline.com
+      toPorts:
+        - ports:
+            - {port: "443", protocol: TCP}

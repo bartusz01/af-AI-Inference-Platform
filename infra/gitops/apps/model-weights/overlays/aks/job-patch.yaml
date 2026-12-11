@@ -1,0 +1,11 @@
+# This label makes the workload identity webhook inject AZURE_CLIENT_ID, AZURE_TENANT_ID and the
+# projected token file (AZURE_FEDERATED_TOKEN_FILE) into the pod.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-weights-download
+spec:
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
