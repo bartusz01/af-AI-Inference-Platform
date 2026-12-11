@@ -75,3 +75,52 @@ guarded_kubectl() {
   done
   kubectl --kubeconfig "$kubeconfig" --context "$context" "$@"
 }
+
+# Map an allowed context to its kubeconfig; fails for any other context.
+_kube_guard_config_for() {
+  case "${1:-}" in
+    kind-afinf) echo "./.kube/kind-config" ;;
+    afinf-aks) echo "./.kube/aks-config" ;;
+    *)
+      echo "kube-guard: refusing context '${1:-}'" >&2
+      return 1
+      ;;
+  esac
+}
+
+# kubectl with the project kubeconfig and an allowed context, always passed explicitly.
+# Usage: kubectl_safe <kind-afinf|afinf-aks> <kubectl arguments...>
+kubectl_safe() {
+  local context="${1:-}"
+  local kubeconfig
+  kubeconfig="$(_kube_guard_config_for "$context")" || return 1
+  shift
+  guarded_kubectl "$kubeconfig" "$context" "$@"
+}
+
+# helm with the project kubeconfig and an allowed context, always passed explicitly.
+# HELM_* variables could redirect helm elsewhere, so they are unset in a subshell.
+# Usage: helm_safe <kind-afinf|afinf-aks> <helm arguments...>
+helm_safe() {
+  local context="${1:-}"
+  local kubeconfig
+  kubeconfig="$(_kube_guard_config_for "$context")" || return 1
+  kube_guard_kubeconfig "$kubeconfig" || return 1
+  shift
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      --kubeconfig | --kubeconfig=* | --kube-context | --kube-context=* | \
+        --kube-apiserver | --kube-apiserver=* | --kube-token | --kube-token=*)
+        echo "kube-guard: refusing flag '${arg}' in helm arguments" >&2
+        return 1
+        ;;
+    esac
+  done
+  (
+    unset HELM_KUBEAPISERVER HELM_KUBECONTEXT HELM_KUBETOKEN HELM_KUBEASGROUPS \
+      HELM_KUBEASUSER HELM_KUBECAFILE HELM_KUBEINSECURE_SKIP_TLS_VERIFY \
+      HELM_KUBETLS_SERVER_NAME HELM_NAMESPACE
+    helm --kubeconfig "$kubeconfig" --kube-context "$context" "$@"
+  )
+}
