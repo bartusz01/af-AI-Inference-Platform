@@ -1,0 +1,21 @@
+# Sync wave 3: workloads. repoURL and targetRevision are added by ../../common/repo-source.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: model-weights
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    path: infra/gitops/apps/model-weights/overlays/aks
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: inference
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

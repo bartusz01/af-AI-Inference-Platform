@@ -1,0 +1,14 @@
+# kind: download straight from Hugging Face into a PVC on the local-path storage class.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - networkpolicy.yaml
+patches:
+  - target:
+      kind: PersistentVolumeClaim
+      name: model-store
+    patch: |-
+      - op: add
+        path: /spec/storageClassName
+        value: standard

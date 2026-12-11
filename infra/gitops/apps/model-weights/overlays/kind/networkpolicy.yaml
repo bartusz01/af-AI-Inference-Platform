@@ -1,0 +1,24 @@
+# Egress for the download Job only (selected by its pod label). Hugging Face sits behind a CDN
+# with changing addresses, so the destination is "any public address on 443"; private ranges
+# are excluded. DNS is already allowed namespace-wide by allow-dns.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: model-weights-download-egress
+  namespace: inference
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: model-weights-download
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - {protocol: TCP, port: 443}

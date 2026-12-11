@@ -1,0 +1,36 @@
+# aks: download from the foundation Blob container with workload identity (no keys),
+# into a PVC on Azure Disk (managed-csi, LRS, zone 1 like the nodes).
+# Two values must be filled by the owner before the first AKS sync and are NOT committed
+# as real values (public repo, hard rule 8): the client id in serviceaccount-patch.yaml
+# and the blob URL below. See docs/model-weights.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - networkpolicy.yaml
+patches:
+  - path: serviceaccount-patch.yaml
+    target:
+      kind: ServiceAccount
+      name: model-weights
+  - path: job-patch.yaml
+    target:
+      kind: Job
+      name: model-weights-download
+  - target:
+      kind: PersistentVolumeClaim
+      name: model-store
+    patch: |-
+      - op: add
+        path: /spec/storageClassName
+        value: managed-csi
+  - target:
+      kind: ConfigMap
+      name: model-weights-config
+    patch: |-
+      - op: replace
+        path: /data/SOURCE_TYPE
+        value: blob
+      - op: add
+        path: /data/BLOB_URL
+        value: https://REPLACE_ME_STORAGE_ACCOUNT.blob.core.windows.net/models/qwen2.5-1.5b-instruct-q4_k_m.gguf

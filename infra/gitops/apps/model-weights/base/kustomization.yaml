@@ -1,0 +1,15 @@
+# Model weights: PVC + download Job. Cluster differences (source, storage class, egress) live in ../overlays.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: inference
+resources:
+  - serviceaccount.yaml
+  - pvc.yaml
+  - configmap.yaml
+  - job.yaml
+configMapGenerator:
+  - name: model-weights-script
+    files:
+      - download.sh
+generatorOptions:
+  disableNameSuffixHash: true

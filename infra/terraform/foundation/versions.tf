@@ -2,7 +2,7 @@ terraform {
   required_version = ">= 1.9.0"
 
   # Partial configuration: supply the rest with
-  #   terraform init -backend-config=../backend.hcl -backend-config="key=foundation.tfstate"
+  #   terraform init -backend-config=../backend.hcl -backend-config="key=foundation.state"
   backend "azurerm" {}
 
   required_providers {
