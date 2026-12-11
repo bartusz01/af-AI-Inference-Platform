@@ -13,4 +13,4 @@ patches:
         value: https://github.com/bartusz01/af-AI-Inference-Platform.git
       - op: add
         path: /spec/source/targetRevision
-        value: main
+        value: agent/infra/11-11-model-weights-storage-and-loading
